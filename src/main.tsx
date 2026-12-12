@@ -17,3 +17,6 @@ createRoot(rootElement).render(
     </ThemeProvider>
   </StrictMode>,
 );
+
+// Let the inline boot loader in index.html know the app has painted.
+requestAnimationFrame(() => (window as Window & { __bootReady?: () => void }).__bootReady?.());

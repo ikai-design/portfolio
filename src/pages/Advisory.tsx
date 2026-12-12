@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { AppLink } from '../components/site/AppLink';
 import { PageSection } from '../components/site/PageSection';
 import styles from '../styles/site.module.css';
 
@@ -120,9 +120,9 @@ export default function Advisory() {
             <div key={item.to} className={styles.advisoryItem}>
               <h3 className={styles.advisoryItemTitle}>{item.title}</h3>
               <p className={styles.advisoryText}>{item.desc}</p>
-              <Link className={`${styles.inlineLink} ${styles.advisoryItemLink}`} to={item.to}>
+              <AppLink className={`${styles.inlineLink} ${styles.advisoryItemLink}`} to={item.to}>
                 {item.linkLabel}
-              </Link>
+              </AppLink>
             </div>
           ))}
         </div>

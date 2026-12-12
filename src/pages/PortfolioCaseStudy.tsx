@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
+import { AppLink } from '../components/site/AppLink';
 import styles from '../styles/site.module.css';
 import { CaseStudyFigure } from '../components/site/CaseStudyFigure';
 import { CaseStudyPager } from '../components/site/CaseStudyPager';
@@ -13,6 +14,7 @@ import {
 } from '../data/portfolioCases';
 import { isCasePasswordProtected } from '../config/lockedCases';
 import { CASE_VIDEO_PLAYBACK_RATE } from '../config/media';
+import { useScrollReveal } from '../lib/useScrollReveal';
 
 const CALENDLY_30 = 'https://cal.com/eugene-vo-zjgfze/30min';
 
@@ -92,6 +94,18 @@ export default function PortfolioCaseStudy() {
   const data = slug ? PORTFOLIO_CASES[slug] : undefined;
   const locked = Boolean(slug && isCasePasswordProtected(slug));
 
+  // Stacks reveal their figures one by one; their wrappers are skipped so nothing animates twice.
+  useScrollReveal(
+    [
+      `.${styles.pageEnter} > :not(.${styles.caseTopTeaser}):not(.${styles.caseStream}):not(.${styles.caseLockedTeaserStack})`,
+      `.${styles.caseTopTeaser} > :not(.${styles.caseTopTeaserStack})`,
+      `.${styles.caseTopTeaserStack} > *`,
+      `.${styles.caseLockedTeaserStack} > *`,
+      `.${styles.caseStream} > *`,
+    ],
+    slug,
+  );
+
   if (!slug) {
     return <Navigate to="/" replace />;
   }
@@ -99,17 +113,17 @@ export default function PortfolioCaseStudy() {
   if (!data) {
     return (
       <>
-        <Link className={styles.backLink} to="/">
+        <AppLink className={styles.backLink} to="/">
           ← Back
-        </Link>
+        </AppLink>
         <h1 className={styles.pageTitle}>This case is not available</h1>
         <p className={styles.caseLockIntro}>
           The project link may be outdated. Please return to the homepage or contact me for access
           to full case decks shared on request via email.
         </p>
-        <Link className={styles.ctaLink} to="/contact">
+        <AppLink className={styles.ctaLink} to="/contact">
           Contact →
-        </Link>
+        </AppLink>
       </>
     );
   }
@@ -119,9 +133,9 @@ export default function PortfolioCaseStudy() {
 
   return (
     <>
-      <Link className={styles.backLink} to="/">
+      <AppLink className={styles.backLink} to="/">
         ← Back
-      </Link>
+      </AppLink>
       <h1 className={styles.pageTitle}>{data.eyebrow ?? data.title}</h1>
       {data.period ? <p className={styles.pageEyebrow}>{data.period}</p> : null}
       <section className={styles.caseTopTeaser} aria-label="Case teaser highlights">
@@ -358,9 +372,9 @@ export default function PortfolioCaseStudy() {
                 >
                   Book a 30-min intro call
                 </a>
-                <Link className={styles.ctaLink} to={data.cta.to}>
+                <AppLink className={styles.ctaLink} to={data.cta.to}>
                   {data.cta.label}
-                </Link>
+                </AppLink>
               </div>
             </section>
           ) : null}

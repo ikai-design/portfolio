@@ -91,6 +91,7 @@ export function HeroDiffusion() {
     ): Particle => {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       // Light: sky-blue → indigo. Dark: warm filament amber → soft gold.
+      // The boot loader in index.html (startDust) mirrors these hues; keep both in sync.
       const hue = dark
         ? 32 + Math.random() * 18 + chaos * 12
         : 198 + Math.random() * 22 + chaos * 26;

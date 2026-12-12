@@ -53,6 +53,281 @@
     <title>Eugene Voroniuk | Senior Product Designer | End-to-end SaaS, Product & Business</title>
   </head>
   <body>
+    <!--
+      Boot loader: dust specks gather into "Eugene Vo", then drift away over the site.
+      Shown once per browser session; any click, tap or key skips it. ?loader forces it for previews.
+      Skipped for prefers-reduced-motion. Speck colours mirror src/components/site/HeroDiffusion.tsx.
+    -->
+    <style>
+      html.boot-lock,
+      html.boot-lock body {
+        overflow: hidden;
+      }
+      #boot {
+        --b-bg: #ffffff;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        background-color: var(--b-bg);
+        cursor: pointer;
+        transition: background-color 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      html[data-theme='dark'] #boot {
+        --b-bg: #0f0f0f;
+      }
+      #boot.is-out {
+        background-color: transparent;
+        pointer-events: none;
+      }
+      #boot canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+    <script>
+      (function () {
+        var SEEN_KEY = 'boot-seen';
+        var MIN_MS = 2600;
+        var forced = new URLSearchParams(location.search).has('loader');
+        try {
+          if (!forced && sessionStorage.getItem(SEEN_KEY)) return;
+          sessionStorage.setItem(SEEN_KEY, '1');
+        } catch (e) {}
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var el = document.createElement('div');
+        el.id = 'boot';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = '<canvas></canvas>';
+        document.body.appendChild(el);
+        document.documentElement.classList.add('boot-lock');
+        startDust(el);
+
+        var appReady = false;
+        var timeReady = false;
+        var done = false;
+        function finish() {
+          if (done || !appReady || !timeReady) return;
+          done = true;
+          el.classList.add('is-out');
+          document.documentElement.classList.remove('boot-lock');
+          window.removeEventListener('pointerdown', skip, true);
+          window.removeEventListener('keydown', skip, true);
+          window.removeEventListener('wheel', skip, true);
+          if (el.onBootOut) el.onBootOut();
+          setTimeout(function () {
+            el.remove();
+          }, 1500);
+        }
+        function skip() {
+          timeReady = true;
+          appReady = true;
+          finish();
+        }
+        window.addEventListener('pointerdown', skip, true);
+        window.addEventListener('keydown', skip, true);
+        window.addEventListener('wheel', skip, { capture: true, passive: true });
+        window.__bootReady = function () {
+          appReady = true;
+          finish();
+        };
+        setTimeout(function () {
+          timeReady = true;
+          finish();
+        }, MIN_MS);
+        // Never trap the visitor if the app fails to mount.
+        setTimeout(window.__bootReady, 5000);
+
+        function startDust(root) {
+          var canvas = root.querySelector('canvas');
+          var ctx = canvas.getContext('2d');
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var W = window.innerWidth;
+          var H = window.innerHeight;
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.scale(dpr, dpr);
+
+          // Same dust language as the home hero cursor trail (src/components/site/HeroDiffusion.tsx):
+          // round twinkling specks, sky-blue → indigo in light theme, amber → soft gold in dark.
+          // Keep these hue ranges in sync with that file. Light theme runs a bit deeper so the name reads on white.
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          function speckColor() {
+            return dark
+              ? { h: 32 + Math.random() * 18, s: 70 + Math.random() * 25, l: 62 + Math.random() * 16 }
+              : { h: 198 + Math.random() * 22, s: 62 + Math.random() * 28, l: 44 + Math.random() * 14 };
+          }
+          function speckSize() {
+            return Math.random() < 0.85 ? 0.7 + Math.random() * 0.6 : 1.3 + Math.random() * 0.5;
+          }
+          function drawSpeck(x, y, size, c, alpha, star, angle) {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = 'hsl(' + c.h + ',' + c.s + '%,' + c.l + '%)';
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+            if (size > 1.2) {
+              ctx.globalAlpha = alpha * 0.1;
+              ctx.beginPath();
+              ctx.arc(x, y, size * 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            if (star) {
+              var r = size * 4;
+              ctx.globalAlpha = alpha * 0.8;
+              ctx.strokeStyle = 'hsl(' + c.h + ',' + c.s + '%,' + (c.l + 18) + '%)';
+              ctx.lineWidth = 0.6;
+              ctx.beginPath();
+              ctx.moveTo(x - r * Math.cos(angle), y - r * Math.sin(angle));
+              ctx.lineTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
+              ctx.moveTo(x + r * Math.sin(angle), y - r * Math.cos(angle));
+              ctx.lineTo(x - r * Math.sin(angle), y + r * Math.cos(angle));
+              ctx.stroke();
+            }
+          }
+          var GATHER_MS = 1300;
+          var parts = [];
+          var gatherAt = 0;
+          var outAt = 0;
+          var last = performance.now();
+
+          // Specks drift while the display font loads, then flow into the name along soft arcs.
+          var idle = [];
+          for (var n = 0; n < 900; n++) {
+            idle.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15, c: speckColor(), size: speckSize(), phase: Math.random() * Math.PI * 2 });
+          }
+
+          function sampleName() {
+            var NAME = 'Eugene Vo';
+            var off = document.createElement('canvas');
+            off.width = W;
+            off.height = H;
+            var o = off.getContext('2d');
+            var FONT = '"Space Grotesk", -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            // Size the name to fill ~82% of the width on one line, capped for large screens.
+            o.font = '600 100px ' + FONT;
+            var fontSize = Math.min(100 * (W * 0.82) / o.measureText(NAME).width, 190);
+            o.font = '600 ' + fontSize + 'px ' + FONT;
+            o.textAlign = 'center';
+            o.textBaseline = 'middle';
+            o.fillText(NAME, W / 2, H / 2);
+            var data = o.getImageData(0, 0, W, H).data;
+            var step = Math.max(3, Math.round(fontSize / 52));
+            var pts = [];
+            for (var y = 0; y < H; y += step) {
+              for (var x = 0; x < W; x += step) {
+                if (data[(y * W + x) * 4 + 3] > 140) {
+                  // Jitter each speck inside its cell so the name reads as dust, not a dot-matrix grid.
+                  pts.push([x + (Math.random() - 0.5) * step * 0.9, y + (Math.random() - 0.5) * step * 0.9]);
+                }
+              }
+            }
+            return pts;
+          }
+
+          function beginGather() {
+            if (gatherAt || !root.isConnected) return;
+            var pts = sampleName();
+            parts = pts.map(function (t, i) {
+              var from = idle[i % idle.length];
+              var sx = i < idle.length ? from.x : Math.random() * W;
+              var sy = i < idle.length ? from.y : Math.random() * H;
+              var dx = t[0] - sx;
+              var dy = t[1] - sy;
+              var len = Math.sqrt(dx * dx + dy * dy) || 1;
+              var bend = (Math.random() - 0.5) * Math.min(len * 0.35, 160);
+              return {
+                sx: sx,
+                sy: sy,
+                tx: t[0],
+                ty: t[1],
+                nx: -dy / len,
+                ny: dx / len,
+                bend: bend,
+                delay: Math.random() * 400,
+                phase: Math.random() * Math.PI * 2,
+                size: speckSize(),
+                c: speckColor(),
+                twinkleSpeed: 0.004 + Math.random() * 0.008,
+                star: Math.random() < 0.025,
+                angle: Math.random() * Math.PI,
+                x: sx,
+                y: sy,
+                vx: 0,
+                vy: 0,
+                a: 0,
+              };
+            });
+            gatherAt = performance.now();
+          }
+
+          var fontReady = document.fonts && document.fonts.load
+            ? document.fonts.load('600 100px "Space Grotesk"')
+            : Promise.resolve();
+          Promise.race([fontReady, new Promise(function (r) { setTimeout(r, 450); })]).then(beginGather, beginGather);
+
+          root.onBootOut = function () {
+            beginGather();
+            outAt = performance.now();
+            parts.forEach(function (p) {
+              var dx = p.x - W / 2;
+              var dy = p.y - H / 2;
+              var len = Math.sqrt(dx * dx + dy * dy) || 1;
+              var speed = 0.5 + Math.random() * 1.6;
+              p.vx = (dx / len) * speed + (Math.random() - 0.5) * 0.6;
+              p.vy = (dy / len) * speed * 0.6 - (0.2 + Math.random() * 0.5);
+            });
+          };
+
+          function easeInOutCubic(k) {
+            return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          }
+
+          (function frame(now) {
+            if (!root.isConnected) return;
+            var dt = Math.min(48, now - last) / 16.67;
+            last = now;
+            ctx.clearRect(0, 0, W, H);
+            if (!gatherAt) {
+              for (var j = 0; j < idle.length; j++) {
+                var s = idle[j];
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                drawSpeck(s.x, s.y, s.size, s.c, 0.4 * (0.5 + 0.5 * Math.sin(s.phase + now * 0.006)), false, 0);
+              }
+              requestAnimationFrame(frame);
+              return;
+            }
+
+            for (var i = 0; i < parts.length; i++) {
+              var p = parts[i];
+              if (outAt) {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= Math.pow(0.992, dt);
+                p.vy *= Math.pow(0.992, dt);
+                var fade = Math.min(1, (now - outAt) / 1300);
+                p.a = (1 - fade) * (1 - fade);
+              } else {
+                var k = Math.min(1, Math.max(0, (now - gatherAt - p.delay) / GATHER_MS));
+                var e = easeInOutCubic(k);
+                var arc = Math.sin(Math.PI * e) * p.bend;
+                var breathe = Math.sin(now / 520 + p.phase) * 0.35 * e;
+                p.x = p.sx + (p.tx - p.sx) * e + p.nx * arc + breathe;
+                p.y = p.sy + (p.ty - p.sy) * e + p.ny * arc + breathe;
+                p.a = 0.3 + 0.7 * e;
+              }
+              if (p.a <= 0.01) continue;
+              var twinkle = 0.6 + 0.4 * Math.sin(p.phase + now * p.twinkleSpeed);
+              drawSpeck(p.x, p.y, p.size, p.c, p.a * twinkle, p.star, p.angle + now * 0.0006);
+            }
+            requestAnimationFrame(frame);
+          })(last);
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

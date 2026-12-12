@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { AppLink } from '../components/site/AppLink';
 import styles from '../styles/site.module.css';
 import { CONTACT_EMAIL, MAILTO } from '../components/site/SiteHeader';
 
@@ -30,9 +30,9 @@ export default function Contact() {
           <li>Typical response time: within 24 hours on business days.</li>
           <li>
             For selective advisory, see{' '}
-            <Link className={styles.inlineLink} to="/advisory">
+            <AppLink className={styles.inlineLink} to="/advisory">
               Advisory
-            </Link>
+            </AppLink>
             .
           </li>
         </ul>

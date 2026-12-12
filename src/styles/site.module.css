@@ -139,7 +139,11 @@
   view-transition-name: main-column;
 }
 
-/* Soft crossfade between routes (Chrome, Safari, Edge) */
+/*
+ * Route transitions (View Transitions API: Chrome, Edge, Safari, Firefox 144+).
+ * Only main-column animates; header stays put. Old page drifts up and softens,
+ * new page rises into place. Older browsers fall back to .pageEnter below.
+ */
 @supports (view-transition-name: none) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -147,33 +151,40 @@
   }
 
   ::view-transition-group(main-column) {
-    animation-duration: 0.42s;
-    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   ::view-transition-old(main-column) {
-    animation: routeFadeOut 0.28s ease both;
+    animation: ptLiftOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   ::view-transition-new(main-column) {
-    animation: routeFadeIn 0.42s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation: ptLiftIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
   }
 }
 
-@keyframes routeFadeOut {
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes ptLiftOut {
   to {
     opacity: 0;
+    transform: translateY(-16px);
+    filter: blur(3px);
   }
 }
 
-@keyframes routeFadeIn {
+@keyframes ptLiftIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(32px);
+    filter: blur(6px);
   }
 }
 

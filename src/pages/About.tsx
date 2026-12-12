@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { AppLink } from '../components/site/AppLink';
 import { PageSection } from '../components/site/PageSection';
 import styles from '../styles/site.module.css';
 
@@ -151,13 +152,13 @@ export default function About() {
               Star
             </a>
             . See the{' '}
-            <a className={styles.inlineLink} href="/projects/miro">
+            <AppLink className={styles.inlineLink} to="/projects/miro">
               Miro case teaser
-            </a>{' '}
+            </AppLink>{' '}
             for production surfaces; shipped products live on the{' '}
-            <a className={styles.inlineLink} href="/">
+            <AppLink className={styles.inlineLink} to="/">
               home page
-            </a>
+            </AppLink>
             .
           </p>
         </div>

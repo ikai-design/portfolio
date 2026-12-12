@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { AppLink } from '../components/site/AppLink';
 import styles from '../styles/site.module.css';
 
 export default function NotFound() {
@@ -10,12 +10,12 @@ export default function NotFound() {
         contact me for a direct case link.
       </p>
       <div className={styles.ctaRow}>
-        <Link className={styles.ctaLink} to="/">
+        <AppLink className={styles.ctaLink} to="/">
           Back to homepage
-        </Link>
-        <Link className={styles.ctaLink} to="/contact">
+        </AppLink>
+        <AppLink className={styles.ctaLink} to="/contact">
           Contact
-        </Link>
+        </AppLink>
       </div>
     </>
   );
