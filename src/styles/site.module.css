@@ -135,32 +135,35 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  /* Isolate route crossfade so header/footer stay put */
-  view-transition-name: main-column;
 }
 
 /*
  * Route transitions (View Transitions API: Chrome, Edge, Safari, Firefox 144+).
- * Only main-column animates; header stays put. Old page drifts up and softens,
- * new page rises into place. Older browsers fall back to .pageEnter below.
+ * The page (root, a viewport-sized snapshot) lifts; the header has its own
+ * snapshot and stays still. Animating a tall named element instead breaks
+ * layout in iOS Safari, so keep the moving part on root.
+ * Older browsers fall back to .pageEnter below.
  */
 @supports (view-transition-name: none) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
+  ::view-transition-group(root) {
+    background-color: var(--color-bg, #ffffff);
   }
 
-  ::view-transition-group(main-column) {
-    animation-duration: 0.6s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  ::view-transition-old(main-column) {
+  ::view-transition-old(root) {
     animation: ptLiftOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
   }
 
-  ::view-transition-new(main-column) {
+  ::view-transition-new(root) {
     animation: ptLiftIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+
+  ::view-transition-group(site-header),
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+
+  ::view-transition-old(site-header) {
+    display: none;
   }
 }
 
@@ -299,6 +302,8 @@
   position: sticky;
   top: 0;
   z-index: 40;
+  /* Captured apart from the page so it stays still during route transitions */
+  view-transition-name: site-header;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -3099,7 +3104,7 @@
     transform: none !important;
   }
 
-  .mainColumn {
+  .top {
     view-transition-name: none;
   }
 
