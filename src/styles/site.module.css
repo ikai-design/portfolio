@@ -200,11 +200,9 @@
   animation: pageFadeEnter 0.45s cubic-bezier(0.19, 1, 0.22, 1) both;
 }
 
-/* Avoid stacking enter animation on top of View Transitions */
-@supports (view-transition-name: none) {
-  .pageEnter {
-    animation: none;
-  }
+/* Avoid stacking enter animation on top of View Transitions (html.vt set in main.tsx) */
+:global(html.vt) .pageEnter {
+  animation: none;
 }
 
 .pageEnter > * {
@@ -213,10 +211,8 @@
   animation: pageBlockEnter var(--enter-dur) cubic-bezier(0.19, 1, 0.22, 1) both;
 }
 
-@supports (view-transition-name: none) {
-  .pageEnter > * {
-    animation: none;
-  }
+:global(html.vt) .pageEnter > * {
+  animation: none;
 }
 
 .pageEnter > *:nth-child(1) {

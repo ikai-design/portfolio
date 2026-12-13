@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ThemeProvider } from './theme/ThemeContext';
 import './styles/site.css';
+import { VIEW_TRANSITIONS } from './lib/viewTransitions';
+
+if (VIEW_TRANSITIONS) document.documentElement.classList.add('vt');
 
 const rootElement = document.getElementById('root');
 
